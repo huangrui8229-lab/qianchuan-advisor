@@ -1,0 +1,13 @@
+{
+  "sample": true,
+  "platform": "qianchuan",
+  "currency": "CNY",
+  "timezone": "Asia/Shanghai",
+  "data_complete_through": "2026-12-12",
+  "daily": [
+    {"date":"2026-12-11","campaign_id":"demo-trial","campaign_name":"体验装单品计划","product_id":"demo-p01","product_name":"体验装","spend":400,"paid_orders":40},
+    {"date":"2026-12-11","campaign_id":"demo-combo","campaign_name":"组合装单品计划","product_id":"demo-p02","product_name":"组合装","spend":300,"paid_orders":30},
+    {"date":"2026-12-12","campaign_id":"demo-trial","campaign_name":"体验装单品计划","product_id":"demo-p01","product_name":"体验装","spend":180,"paid_orders":12},
+    {"date":"2026-12-12","campaign_id":"demo-combo","campaign_name":"组合装单品计划","product_id":"demo-p02","product_name":"组合装","spend":300,"paid_orders":20}
+  ]
+}

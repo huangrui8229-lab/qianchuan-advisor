@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>投放助手 · AI 经营工作台</title>
+    <link rel="stylesheet" href="/static/app.css">
+    <script src="/static/app.js" defer>
+    </script>
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="投放助手首页">
+        <span class="brand-mark">↗</span>
+        <span>投放助手</span>
+        <span class="brand-ai">AI</span>
+      </a>
+      <button class="new-chat" id="new-chat">
+        <span class="icon" data-icon="plus">
+        </span>开始新诊断<span class="shortcut">＋</span>
+      </button>
+      <nav aria-label="主要功能">
+        <button class="nav-item active" data-view="diagnose">
+          <span class="icon" data-icon="chat">
+          </span>投放诊断</button>
+        <button class="nav-item" data-view="upload">
+          <span class="icon" data-icon="upload">
+          </span>数据上传<span class="nav-count" id="dataset-count">
+          </span>
+        </button>
+        <button class="nav-item" data-view="actions">
+          <span class="icon" data-icon="check">
+          </span>行动记录<span class="nav-count" id="action-count">
+          </span>
+        </button>
+      </nav>
+      <div class="history-label">最近诊断</div>
+      <div class="history-list" id="history-list">
+        <span class="muted history-empty">你的诊断会保存在这里</span>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="avatar">我</span>
+        <div>
+          <strong>本地工作空间</strong>
+          <span>数据与记录保存在本机</span>
+        </div>
+        <span class="local-lock icon" data-icon="lock">
+        </span>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="topbar-title">
+          <button id="menu-toggle" class="icon-button mobile-menu" aria-label="打开导航">
+            <span class="icon" data-icon="menu">
+            </span>
+          </button>
+          <span id="page-title">投放诊断</span>
+          <span class="version-tag">工作台</span>
+        </div>
+        <div class="mode" id="mode" title="后台模型未配置，使用确定性指标诊断">
+          <span>
+          </span>
+          <span id="mode-text">规则诊断</span>
+        </div>
+      </header>
+      <section id="diagnose-view" class="view diagnose-view">
+        <div class="welcome" id="welcome">
+          <div class="greeting-logo">
+            <span class="brand-mark">↗</span>
+          </div>
+          <h1>今天，想把哪笔投放看清楚？</h1>
+          <p>从一个问题开始，让每次调整都有依据。</p>
+          <div id="general-prompts" class="prompt-grid">
+            <button class="prompt-card" data-prompt="最近每单广告费为什么变贵了？先看哪些数据最有用？">
+              <span class="prompt-icon blue icon" data-icon="chart">
+              </span>
+              <strong>获客成本怎么变高了</strong>
+              <span>比较花费和订单的变化</span>
+            </button>
+            <button class="prompt-card" data-prompt="CTR 和 CVR 的变化分别说明了什么？请指出现有证据和需要补充的信息。">
+              <span class="prompt-icon violet icon" data-icon="funnel">
+              </span>
+              <strong>点击之后，客户去哪了</strong>
+              <span>查看曝光到转化的表现</span>
+            </button>
+            <button class="prompt-card" data-prompt="请比较最近两周的投放表现，给出一个值得优先验证的行动。">
+              <span class="prompt-icon green icon" data-icon="spark">
+              </span>
+              <strong>下一步先调整什么</strong>
+              <span>比较表现，确定优先行动</span>
+            </button>
+          </div>
+          <div id="qc-prompts" class="prompt-grid hidden">
+            <button id="qc-example" class="prompt-card" data-prompt="比较整份报表最新记录日和前一天的每单广告费。">
+              <span class="prompt-icon blue icon" data-icon="chart"></span>
+              <strong>比较两天的每单广告费</strong>
+              <span>核对实际花费和支付单数</span>
+            </button>
+            <button class="prompt-card" data-prompt="我想多卖，明天能加预算吗？">
+              <span class="prompt-icon green icon" data-icon="spark"></span>
+              <strong>明天能加预算吗？</strong>
+              <span>按我想守住的投产来判断</span>
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite">
+        </div>
+        <div class="composer-dock">
+          <form class="composer" id="chat-form" novalidate>
+            <textarea id="question" rows="2" maxlength="8000" placeholder="直接问，例如：每单广告费贵了吗？" aria-label="输入投放问题"></textarea>
+            <details id="qc-scope" class="scope-controls hidden">
+              <summary><span id="qc-summary">商品和日期随问题识别</span><span class="scope-toggle"><span class="when-closed">调整</span><span class="when-open">收起</span><span class="icon" data-icon="chevron"></span></span></summary>
+              <fieldset id="qc-fields" class="scope-editor">
+                <legend>指定比较范围</legend>
+                <div class="scope-fields">
+                  <label>想看哪款商品<select id="qc-product"></select></label>
+                  <label>想看哪一天<input id="qc-after" type="date" aria-describedby="qc-date-help"></label>
+                  <label>跟哪一天比<input id="qc-before" type="date" aria-describedby="qc-date-help"></label>
+                </div>
+                <div class="scope-footer"><span id="qc-date-help"></span><button type="button" id="qc-reset" hidden>清除选择</button></div>
+                <p id="qc-error" class="form-error hidden" role="alert"></p>
+              </fieldset>
+            </details>
+            <div class="composer-tools">
+              <div class="composer-left">
+                <button type="button" class="attach-button" id="attach" title="上传广告报表" aria-label="上传广告报表">
+                  <span class="icon" data-icon="paperclip">
+                  </span>
+                </button>
+                <label class="dataset-select">
+                  <span class="icon" data-icon="database">
+                  </span>
+                  <select id="dataset-select" aria-label="选择诊断报表">
+                  </select>
+                  <span class="icon chevron" data-icon="chevron">
+                  </span>
+                </label>
+              </div>
+              <button class="send-button" id="send" aria-label="发送问题">
+                <span class="icon" data-icon="send">
+                </span>
+              </button>
+            </div>
+          </form>
+          <p class="composer-note" id="composer-note">当前为规则诊断，指标由本地代码计算。</p>
+        </div>
+      </section>
+      <section id="upload-view" class="view content-view hidden">
+        <div class="section-header">
+          <div>
+            <h1>数据上传</h1>
+            <p>上传巨量千川的标准投放日报。每条计划每天一行，花费用人民币填写。</p>
+          </div>
+          <a id="template-link" href="/api/template.csv?platform=qianchuan" class="button secondary">
+            <span class="icon" data-icon="download">
+            </span>下载 CSV 模板</a>
+        </div>
+        <form id="upload-form" class="upload-panel">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="report-file" accept=".csv,.json" required>
+            <span class="drop-icon icon" data-icon="upload">
+            </span>
+            <strong id="file-name">点击选择，或拖入广告报表</strong>
+            <span>CSV / JSON，最大 5 MB</span>
+            <span class="choose-file">选择文件</span>
+          </label>
+          <div class="upload-footer">
+            <span id="upload-help">按北京时间填日期，订单数填报表中记到这条计划名下的支付单数。要分商品比较，还需填写商品 ID 和名称。</span>
+            <button class="button primary" id="upload-submit">导入并诊断</button>
+          </div>
+          <p class="form-error hidden" id="upload-error" role="alert">
+          </p>
+        </form>
+        <div class="list-heading">
+          <h2>可用报表</h2>
+          <span id="report-count">
+          </span>
+        </div>
+        <div class="dataset-list" id="dataset-list">
+        </div>
+        <section id="reference-section" class="hidden">
+          <div class="list-heading"><h2>公开案例 · 查看明细</h2></div>
+          <p class="reference-note">这份公开看板记录了店铺成交和千川花费。计算某款商品每单花了多少钱，还需要这款商品的计划花费和归因支付单数。</p>
+          <div id="reference-list"></div>
+        </section>
+      </section>
+      <section id="actions-view" class="view content-view hidden">
+        <div class="section-header">
+          <div>
+            <h1>行动记录</h1>
+            <p>留下这次决定，带着结果回来复盘。</p>
+          </div>
+        </div>
+        <div class="action-filters" role="group" aria-label="筛选行动">
+          <button class="active" data-filter="all">全部</button>
+          <button data-filter="planned">待开始</button>
+          <button data-filter="in_progress">进行中</button>
+          <button data-filter="completed">已完成</button>
+        </div>
+        <div id="actions-list" class="actions-list">
+        </div>
+      </section>
+    </main>
+    <dialog id="action-dialog">
+      <form id="action-form">
+        <div class="dialog-header">
+          <h2>保存行动</h2>
+          <button type="button" id="close-dialog" class="icon-button" aria-label="关闭">
+            <span class="icon" data-icon="close">
+            </span>
+          </button>
+        </div>
+        <label>行动名称<input id="action-title" maxlength="200" required>
+        </label>
+        <label>准备怎么做<textarea id="action-detail" rows="3" maxlength="4000" placeholder="写下具体对象、调整方法与需要核查的证据"></textarea>
+        </label>
+        <div class="dialog-row">
+          <label>观察指标<input id="action-metric" value="CPA、转化量" maxlength="150">
+          </label>
+          <label>复盘日期<input id="action-date" type="date">
+          </label>
+        </div>
+        <p class="dialog-note">保存当前诊断作为基准，后续可回看依据。</p>
+        <p id="action-error" class="form-error hidden" role="alert">
+        </p>
+        <button class="button primary" id="action-submit">保存到行动记录</button>
+      </form>
+    </dialog>
+    <dialog id="review-dialog" aria-labelledby="review-heading">
+      <form id="review-form">
+        <div class="dialog-header"><h2 id="review-heading">用日报复查</h2><button type="button" id="review-close" class="icon-button" aria-label="关闭"><span class="icon" data-icon="close"></span></button></div>
+        <p id="review-goal" class="action-detail"></p>
+        <label>同一家店的千川日报<select id="review-report" required></select></label>
+        <div class="dialog-row">
+          <label>实际执行日<input id="review-implemented" type="date" required></label>
+          <label>执行后完整的一天<input id="review-day" type="date" required></label>
+        </div>
+        <label id="review-spend-label">截至复查日，这次素材测试累计花了多少元？（选填）<input id="review-spend" type="number" min="0" step="0.01" placeholder="取自测试素材明细"></label>
+        <label class="review-confirm"><input type="checkbox" required id="review-confirm">我已执行这项行动，选用的日报来自同一家店、同一投放范围。</label>
+        <p id="review-error" class="form-error hidden" role="alert"></p>
+        <button class="button primary" id="review-submit">保存复查结果</button>
+      </form>
+    </dialog>
+    <div id="toast" class="toast hidden" role="status">
+    </div>
+  </body>
+</html>
